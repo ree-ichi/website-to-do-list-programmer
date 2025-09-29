@@ -1,0 +1,83 @@
+/* Prevent page flicker and add smooth transitions */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #f8fafc; /* Sesuaikan dengan warna background website */
+    overflow-x: hidden;
+  }
+  
+  /* Initial state: page hidden */
+  body {
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out; /* Slow down transition */
+  }
+  
+  /* Final state: page visible */
+  body.page-loaded {
+    opacity: 1;
+  }
+  
+  /* Smooth fade-in for content containers */
+  .fade-in-content {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideAndFadeIn 1.2s ease-out forwards;
+  }
+  
+  @keyframes slideAndFadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Slow down all hover/focus transitions */
+  a, button, .btn {
+    transition: all 0.4s ease;
+  }
+  
+  /* Navbar smooth slide */
+  .navbar {
+    transform: translateY(-50px);
+    animation: slideDown 0.8s ease-out 0.3s forwards;
+  }
+  
+  @keyframes slideDown {
+    to {
+      transform: translateY(0);
+    }
+  }
+  
+  /* Cards entrance animation */
+  .card {
+    opacity: 0;
+    transform: scale(0.95);
+    animation: cardEntrance 0.6s ease-out forwards;
+  }
+  
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+  .card:nth-child(4) { animation-delay: 0.4s; }
+  
+  @keyframes cardEntrance {
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  /* Respect user preferences for reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.2s !important;
+      animation-delay: 0s !important;
+      transition-duration: 0.2s !important;
+    }
+  }
+  

@@ -1,0 +1,623 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profil - {{ profile.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-11 col-xl-10">
+            <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+                <!-- Header -->
+                <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h3 class="mb-1">
+                                <i class="fas fa-user-edit me-2"></i>
+                                Edit Profil Saya
+                            </h3>
+                            <p class="mb-0 opacity-75">Update informasi dan skills kamu di sini</p>
+                        </div>
+                        <div class="col-auto">
+                            <div class="bg-white bg-opacity-20 p-3 rounded-circle">
+                                <i class="fas fa-cog fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Body -->
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" id="profileForm">
+                        {% csrf_token %}
+                        
+                        <!-- Personal Info Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-dark mb-3 border-bottom pb-2">
+                                    <i class="fas fa-user text-primary me-2"></i>
+                                    Informasi Personal
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-5">
+                            <!-- Full Name -->
+                            <div class="col-md-6">
+                                <label for="id_full_name" class="form-label fw-semibold">
+                                    <i class="fas fa-signature text-info me-1"></i>
+                                    Nama Lengkap
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="id_full_name" name="full_name" 
+                                       value="{{ form.full_name.value|default:'' }}" required>
+                                {% if form.full_name.errors %}
+                                <div class="text-danger mt-1">{{ form.full_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <label for="id_email" class="form-label fw-semibold">
+                                    <i class="fas fa-envelope text-warning me-1"></i>
+                                    Email
+                                </label>
+                                <input type="email" class="form-control form-control-lg" 
+                                       id="id_email" name="email" 
+                                       value="{{ form.email.value|default:'' }}" required>
+                                {% if form.email.errors %}
+                                <div class="text-danger mt-1">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-md-6">
+                                <label for="id_phone" class="form-label fw-semibold">
+                                    <i class="fas fa-phone text-success me-1"></i>
+                                    Nomor Telepon
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="id_phone" name="phone" 
+                                       value="{{ form.phone.value|default:'' }}">
+                                {% if form.phone.errors %}
+                                <div class="text-danger mt-1">{{ form.phone.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Profile Picture - UPDATED -->
+                            <div class="col-md-6">
+                                <label for="id_profile_picture" class="form-label fw-semibold">
+                                    <i class="fas fa-camera text-purple me-1"></i>
+                                    Foto Profil
+                                </label>
+                                
+                                <!-- Show current photo if exists -->
+                                {% if profile.profile_picture %}
+                                <div class="current-photo mb-2">
+                                    <img src="{{ profile.profile_picture.url }}" alt="Current Profile" 
+                                         class="rounded-circle border" width="80" height="80">
+                                    <small class="d-block text-muted mt-1">Foto saat ini</small>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- File input -->
+                                <input type="file" class="form-control" 
+                                       id="id_profile_picture" name="profile_picture" accept="image/*">
+                                <div class="form-text">Format: JPG, PNG, GIF. Max: 5MB</div>
+                                
+                                {% if form.profile_picture.errors %}
+                                <div class="text-danger mt-1">{{ form.profile_picture.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Skills Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-dark mb-2">
+                                    <i class="fas fa-laptop-code text-info me-2"></i>
+                                    What's your coding superpower?
+                                </h5>
+                                <p class="text-muted small mb-4">Pilih teknologi dan bahasa pemrograman yang kamu kuasai</p>
+                            </div>
+                        </div>
+
+                        <!-- Skill Categories -->
+                        <div class="row mb-4">
+                            <!-- Category Navigation -->
+                            <div class="col-12 mb-4">
+                                <div class="skill-categories d-flex flex-wrap gap-2 justify-content-center">
+                                    <button type="button" class="btn btn-outline-primary skill-cat-btn active" data-category="programming">
+                                        <i class="fas fa-code me-1"></i>
+                                        Programming
+                                        <span class="badge bg-primary ms-1" id="count-programming">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info skill-cat-btn" data-category="webdev">
+                                        <i class="fas fa-globe me-1"></i>
+                                        Web Dev
+                                        <span class="badge bg-info ms-1" id="count-webdev">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success skill-cat-btn" data-category="mobile">
+                                        <i class="fas fa-mobile-alt me-1"></i>
+                                        Mobile
+                                        <span class="badge bg-success ms-1" id="count-mobile">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-warning skill-cat-btn" data-category="database">
+                                        <i class="fas fa-database me-1"></i>
+                                        Database
+                                        <span class="badge bg-warning ms-1" id="count-database">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary skill-cat-btn" data-category="devops">
+                                        <i class="fas fa-cloud me-1"></i>
+                                        DevOps
+                                        <span class="badge bg-secondary ms-1" id="count-devops">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger skill-cat-btn" data-category="design">
+                                        <i class="fas fa-paint-brush me-1"></i>
+                                        Design+
+                                        <span class="badge bg-danger ms-1" id="count-design">0</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Skills Grid -->
+                            <div class="col-12">
+                                <!-- Programming Languages -->
+                                <div class="skill-category" id="category-programming">
+                                    <div class="row g-2">
+                                        {% for value, label in form.skills.field.choices %}
+                                            {% if value in "python,javascript,php,java,cpp,csharp,go,rust,swift,kotlin,ruby,typescript,dart,scala" %}
+                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                                <div class="skill-card">
+                                                    <input type="checkbox" class="skill-checkbox" 
+                                                           id="skill_{{ value }}" name="skills" value="{{ value }}"
+                                                           {% if value in form.skills.value %}checked{% endif %}>
+                                                    <label for="skill_{{ value }}" class="skill-label">
+                                                        {{ label }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- Web Development -->
+                                <div class="skill-category" id="category-webdev" style="display: none;">
+                                    <div class="row g-2">
+                                        {% for value, label in form.skills.field.choices %}
+                                            {% if value in "html,css,react,vue,angular,nodejs,laravel,django,flask,express,nextjs,nuxtjs,svelte" %}
+                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                                <div class="skill-card">
+                                                    <input type="checkbox" class="skill-checkbox" 
+                                                           id="skill_{{ value }}" name="skills" value="{{ value }}"
+                                                           {% if value in form.skills.value %}checked{% endif %}>
+                                                    <label for="skill_{{ value }}" class="skill-label">
+                                                        {{ label }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- Mobile Development -->
+                                <div class="skill-category" id="category-mobile" style="display: none;">
+                                    <div class="row g-2">
+                                        {% for value, label in form.skills.field.choices %}
+                                            {% if value in "react_native,flutter,ionic,xamarin,android,ios" %}
+                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                                <div class="skill-card">
+                                                    <input type="checkbox" class="skill-checkbox" 
+                                                           id="skill_{{ value }}" name="skills" value="{{ value }}"
+                                                           {% if value in form.skills.value %}checked{% endif %}>
+                                                    <label for="skill_{{ value }}" class="skill-label">
+                                                        {{ label }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- Database -->
+                                <div class="skill-category" id="category-database" style="display: none;">
+                                    <div class="row g-2">
+                                        {% for value, label in form.skills.field.choices %}
+                                            {% if value in "mysql,postgresql,mongodb,sqlite,redis,firebase,oracle,mssql" %}
+                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                                <div class="skill-card">
+                                                    <input type="checkbox" class="skill-checkbox" 
+                                                           id="skill_{{ value }}" name="skills" value="{{ value }}"
+                                                           {% if value in form.skills.value %}checked{% endif %}>
+                                                    <label for="skill_{{ value }}" class="skill-label">
+                                                        {{ label }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- DevOps & Cloud -->
+                                <div class="skill-category" id="category-devops" style="display: none;">
+                                    <div class="row g-2">
+                                        {% for value, label in form.skills.field.choices %}
+                                            {% if value in "docker,kubernetes,aws,gcp,azure,git,github,gitlab,jenkins,terraform" %}
+                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                                <div class="skill-card">
+                                                    <input type="checkbox" class="skill-checkbox" 
+                                                           id="skill_{{ value }}" name="skills" value="{{ value }}"
+                                                           {% if value in form.skills.value %}checked{% endif %}>
+                                                    <label for="skill_{{ value }}" class="skill-label">
+                                                        {{ label }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- Design & Others -->
+                                <div class="skill-category" id="category-design" style="display: none;">
+                                    <div class="row g-2">
+                                        {% for value, label in form.skills.field.choices %}
+                                            {% if value in "uiux,figma,adobe_xd,photoshop,illustrator,sketch,machine_learning,deep_learning,data_science,tensorflow,pytorch,unity,unreal,godot,blockchain,solidity,webgl,graphql,rest_api,microservices" %}
+                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                                <div class="skill-card">
+                                                    <input type="checkbox" class="skill-checkbox" 
+                                                           id="skill_{{ value }}" name="skills" value="{{ value }}"
+                                                           {% if value in form.skills.value %}checked{% endif %}>
+                                                    <label for="skill_{{ value }}" class="skill-label">
+                                                        {{ label }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selected Skills Summary -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="selected-skills-summary p-3 bg-light rounded">
+                                    <h6 class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Skills Terpilih 
+                                        <span class="badge bg-primary" id="total-selected">0</span>
+                                    </h6>
+                                    <div id="selected-skills-list" class="d-flex flex-wrap gap-2">
+                                        <small class="text-muted">Pilih skills kamu di atas...</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profile Settings -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-dark mb-3 border-bottom pb-2">
+                                    <i class="fas fa-cogs text-info me-2"></i>
+                                    Pengaturan Profil
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <!-- Availability -->
+                            <div class="col-md-12 d-flex align-items-center">
+                                <div class="availability-toggle">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="id_is_available" name="is_available" 
+                                               {% if form.is_available.value %}checked{% endif %}>
+                                        <label for="id_is_available" class="form-check-label fw-semibold">
+                                            <i class="fas fa-toggle-on text-success me-2"></i>
+                                            Available untuk Project
+                                        </label>
+                                    </div>
+                                    <small class="text-muted">
+                                        Nyalakan jika kamu siap menerima project baru
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg px-4">
+                                        <i class="fas fa-arrow-left me-2"></i>
+                                        Kembali
+                                    </a>
+                                    
+                                    <button type="submit" class="btn btn-lg px-5" 
+                                            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                                        <i class="fas fa-save me-2"></i>
+                                        Simpan Perubahan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Skill Categories Styles */
+.skill-categories {
+    margin-bottom: 2rem;
+}
+
+.skill-cat-btn {
+    border-radius: 25px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.skill-cat-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.skill-cat-btn.active {
+    background-color: var(--bs-primary);
+    color: white;
+    border-color: var(--bs-primary);
+}
+
+.skill-category {
+    min-height: 200px;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.skill-card {
+    position: relative;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.skill-card:hover {
+    border-color: #667eea;
+    background: #f0f4ff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+}
+
+.skill-checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.skill-checkbox:checked + .skill-label {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.skill-card:has(.skill-checkbox:checked) {
+    border-color: #667eea;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8efff 100%);
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+}
+
+.skill-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+.selected-skills-summary {
+    border: 2px dashed #dee2e6;
+    transition: all 0.3s ease;
+}
+
+.selected-skills-summary.has-selections {
+    border-color: #667eea;
+    border-style: solid;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8efff 100%);
+}
+
+.skill-tag {
+    background: #667eea;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    animation: skillTagIn 0.3s ease;
+}
+
+@keyframes skillTagIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.availability-toggle {
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 2px solid #e9ecef;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.form-switch .form-check-input {
+    width: 3em;
+    height: 1.5em;
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+}
+
+@media (max-width: 768px) {
+    .skill-card {
+        height: 50px;
+        padding: 8px;
+    }
+    
+    .skill-label {
+        font-size: 0.75rem;
+    }
+    
+    .skill-cat-btn {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.8rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize skill categories functionality
+    const categoryButtons = document.querySelectorAll('.skill-cat-btn');
+    const categoryContainers = document.querySelectorAll('.skill-category');
+    const skillCheckboxes = document.querySelectorAll('.skill-checkbox');
+    const selectedSkillsList = document.getElementById('selected-skills-list');
+    const totalSelectedBadge = document.getElementById('total-selected');
+    const selectedSummary = document.querySelector('.selected-skills-summary');
+    
+    // Category switching
+    categoryButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const targetCategory = this.dataset.category;
+            
+            // Update button states
+            categoryButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Show target category
+            categoryContainers.forEach(container => {
+                container.style.display = 'none';
+            });
+            document.getElementById(`category-${targetCategory}`).style.display = 'block';
+        });
+    });
+    
+    // Update skill counters and selected skills
+    function updateSkillCounters() {
+        const categories = {
+            programming: 'python,javascript,php,java,cpp,csharp,go,rust,swift,kotlin,ruby,typescript,dart,scala'.split(','),
+            webdev: 'html,css,react,vue,angular,nodejs,laravel,django,flask,express,nextjs,nuxtjs,svelte'.split(','),
+            mobile: 'react_native,flutter,ionic,xamarin,android,ios'.split(','),
+            database: 'mysql,postgresql,mongodb,sqlite,redis,firebase,oracle,mssql'.split(','),
+            devops: 'docker,kubernetes,aws,gcp,azure,git,github,gitlab,jenkins,terraform'.split(','),
+            design: 'uiux,figma,adobe_xd,photoshop,illustrator,sketch,machine_learning,deep_learning,data_science,tensorflow,pytorch,unity,unreal,godot,blockchain,solidity,webgl,graphql,rest_api,microservices'.split(',')
+        };
+        
+        let totalSelected = 0;
+        let selectedSkills = [];
+        
+        // Count skills per category
+        Object.keys(categories).forEach(category => {
+            let count = 0;
+            categories[category].forEach(skill => {
+                const checkbox = document.getElementById(`skill_${skill}`);
+                if (checkbox && checkbox.checked) {
+                    count++;
+                    totalSelected++;
+                    selectedSkills.push({
+                        value: skill,
+                        label: checkbox.nextElementSibling.textContent.trim()
+                    });
+                }
+            });
+            
+            const badge = document.getElementById(`count-${category}`);
+            if (badge) {
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'inline' : 'none';
+            }
+        });
+        
+        // Update total counter
+        totalSelectedBadge.textContent = totalSelected;
+        
+        // Update selected skills list
+        if (selectedSkills.length > 0) {
+            selectedSkillsList.innerHTML = selectedSkills.map(skill => 
+                `<span class="skill-tag">${skill.label}</span>`
+            ).join('');
+            selectedSummary.classList.add('has-selections');
+        } else {
+            selectedSkillsList.innerHTML = '<small class="text-muted">Pilih skills kamu di atas...</small>';
+            selectedSummary.classList.remove('has-selections');
+        }
+    }
+    
+    // Listen to skill checkbox changes
+    skillCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSkillCounters);
+    });
+    
+    // Initialize counters
+    updateSkillCounters();
+    
+    // Availability toggle feedback
+    const availabilityToggle = document.querySelector('input[name="is_available"]');
+    if (availabilityToggle) {
+        availabilityToggle.addEventListener('change', function() {
+            const parent = this.closest('.availability-toggle');
+            if (this.checked) {
+                parent.style.background = '#d4edda';
+                parent.style.borderColor = '#28a745';
+            } else {
+                parent.style.background = '#f8f9fa';
+                parent.style.borderColor = '#e9ecef';
+            }
+        });
+        
+        // Initial state
+        if (availabilityToggle.checked) {
+            const parent = availabilityToggle.closest('.availability-toggle');
+            parent.style.background = '#d4edda';
+            parent.style.borderColor = '#28a745';
+        }
+    }
+    
+    console.log('✨ Profile form loaded successfully');
+});
+</script>
+{% endblock %}

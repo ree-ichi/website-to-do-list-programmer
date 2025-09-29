@@ -1,0 +1,285 @@
+/* ===========================================
+   SMOOTH PAGE TRANSITIONS - BARENG SEMUA
+   =========================================== */
+
+/* Base setup untuk mencegah FOUC (Flash of Unstyled Content) */
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #f8fafc;
+    overflow-x: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Smooth scrolling untuk seluruh halaman */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Initial state: semua hidden dan posisi di bawah */
+body {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    filter: blur(0.5px);
+}
+
+/* Final state: semua muncul bareng dan smooth */
+body.page-loaded {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+}
+
+/* Semua container utama slide bareng */
+.navbar,
+.container,
+.container-fluid,
+main,
+.card,
+section,
+header,
+.row,
+.col,
+.alert {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Ketika page loaded, semua element muncul bareng */
+body.page-loaded .navbar,
+body.page-loaded .container,
+body.page-loaded .container-fluid,
+body.page-loaded main,
+body.page-loaded .card,
+body.page-loaded section,
+body.page-loaded header,
+body.page-loaded .row,
+body.page-loaded .col,
+body.page-loaded .alert {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Smooth transitions untuk interactive elements */
+a {
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    text-decoration: none;
+}
+
+a:hover {
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+/* Button transitions yang smooth */
+button, .btn {
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border: none;
+    outline: none;
+}
+
+button:hover, .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+button:active, .btn:active {
+    transform: translateY(0);
+    transition-duration: 0.1s;
+}
+
+/* Form elements dengan smooth focus */
+.form-control,
+.form-select,
+.form-check-input,
+input,
+textarea,
+select {
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border: 2px solid #e9ecef;
+}
+
+.form-control:focus,
+.form-select:focus,
+input:focus,
+textarea:focus,
+select:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    border-color: #86b7fe;
+}
+
+/* Card hover effects yang smooth */
+.card {
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+/* Navbar smooth styling */
+.navbar {
+    backdrop-filter: blur(10px);
+    background-color: rgba(33, 37, 41, 0.95) !important;
+    transition: all 0.3s ease;
+}
+
+.nav-link {
+    transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+    color: #0d6efd !important;
+    transform: translateY(-1px);
+}
+
+/* Alert smooth entrance */
+.alert {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Dropdown smooth animations */
+.dropdown-menu {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border: none;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+.dropdown-menu.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Loading spinner untuk form submission */
+.btn.loading {
+    position: relative;
+    color: transparent !important;
+}
+
+.btn.loading::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: btnSpinner 1s linear infinite;
+}
+
+@keyframes btnSpinner {
+    to { transform: rotate(360deg); }
+}
+
+/* Smooth table hover */
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+    transform: translateX(5px);
+}
+
+/* Badge smooth styling */
+.badge {
+    transition: all 0.3s ease;
+}
+
+.badge:hover {
+    transform: scale(1.05);
+}
+
+/* Progress bars smooth animation */
+.progress-bar {
+    transition: width 0.8s ease;
+}
+
+/* Modal smooth entrance */
+.modal.fade .modal-dialog {
+    transform: translateY(-50px) scale(0.95);
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+/* Accessibility: Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    
+    body {
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    body {
+        transform: translateY(15px);
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* Custom scrollbar untuk browser yang support */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+    transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Image loading smooth */
+img {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+img.loaded {
+    opacity: 1;
+}
+
+/* Focus outline yang smooth */
+*:focus {
+    outline: 2px solid rgba(13, 110, 253, 0.25);
+    outline-offset: 2px;
+    border-radius: 4px;
+    transition: outline 0.2s ease;
+}

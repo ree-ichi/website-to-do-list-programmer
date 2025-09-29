@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ programmer.full_name }} - Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Back Button -->
+    <div class="row mb-3">
+        <div class="col">
+            <a href="{% url 'programmer_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Back to Programmers
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Profile Information -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    {% if programmer.profile_picture %}
+                    <img src="{{ programmer.profile_picture.url }}" 
+                         class="rounded-circle mb-3" 
+                         width="120" height="120">
+                    {% else %}
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                         style="width: 120px; height: 120px;">
+                        <i class="fas fa-user fa-3x"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <h4 class="mb-1">{{ programmer.full_name }}</h4>
+                    <p class="text-muted mb-2">@{{ programmer.user.username }}</p>
+                    <p class="mb-3">{{ programmer.email }}</p>
+                    
+                    {% if programmer.is_available %}
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-check me-1"></i>
+                        Available
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger fs-6">
+                        <i class="fas fa-times me-1"></i>
+                        Not Available
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Skills Card -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-code text-primary me-2"></i>
+                        Skills
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if programmer.get_skills_display %}
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for skill in programmer.get_skills_display %}
+                        <span class="badge bg-secondary">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No skills selected</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar text-success me-2"></i>
+                        Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary mb-0">{{ total_projects }}</h4>
+                            <small class="text-muted">Total Projects</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success mb-0">{{ completed_projects }}</h4>
+                            <small class="text-muted">Completed</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-warning mb-0">{{ in_progress_projects }}</h4>
+                            <small class="text-muted">In Progress</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info mb-0">{{ pending_projects }}</h4>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-project-diagram text-primary me-2"></i>
+                            Project History
+                        </h5>
+                        <span class="badge bg-primary">{{ projects.count }} Projects</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if projects %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Project</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Deadline</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project in projects %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <h6 class="mb-1">{{ project.title }}</h6>
+                                            <small class="text-muted">{{ project.description|truncatewords:8 }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if project.priority == 'urgent' %}
+                                        <span class="badge bg-danger">
+                                            {{ project.get_priority_display }}
+                                        </span>
+                                        {% elif project.priority == 'high' %}
+                                        <span class="badge bg-warning">
+                                            {{ project.get_priority_display }}
+                                        </span>
+                                        {% elif project.priority == 'medium' %}
+                                        <span class="badge bg-info">
+                                            {{ project.get_priority_display }}
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">
+                                            {{ project.get_priority_display }}
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if project.status == 'assigned' %}
+                                        <span class="badge bg-info">
+                                            {{ project.get_status_display }}
+                                        </span>
+                                        {% elif project.status == 'in_progress' %}
+                                        <span class="badge bg-primary">
+                                            {{ project.get_status_display }}
+                                        </span>
+                                        {% elif project.status == 'completed' %}
+                                        <span class="badge bg-warning">
+                                            {{ project.get_status_display }}
+                                        </span>
+                                        {% elif project.status == 'approved' %}
+                                        <span class="badge bg-success">
+                                            {{ project.get_status_display }}
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">
+                                            {{ project.get_status_display }}
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ project.deadline|date:"M d, Y" }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                        <h6>No Projects</h6>
+                        <p class="text-muted">This programmer hasn't been assigned any projects.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

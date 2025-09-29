@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Buat Project Baru{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+                <!-- Header -->
+                <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h3 class="mb-1">
+                                <i class="fas fa-rocket me-2"></i>
+                                Yuk Bikin Project Keren!
+                            </h3>
+                            <p class="mb-0 opacity-75">Isi detail project yang mau kamu buat di bawah ini</p>
+                        </div>
+                        <div class="col-auto">
+                            <div class="bg-white bg-opacity-20 p-3 rounded-circle">
+                                <i class="fas fa-plus fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Body -->
+                <div class="card-body p-4">
+                    <form method="post" id="createProjectForm">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger border-0 rounded-3 mb-4">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Please fix the errors below.
+                        </div>
+                        {% endif %}
+
+                        <div class="row g-3 mb-4">
+                            <!-- Nama Project -->
+                            <div class="col-md-6">
+                                <label for="id_title" class="form-label fw-semibold">
+                                    <i class="fas fa-lightbulb text-warning me-1"></i>
+                                    Nama Project
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="id_title" name="title" 
+                                       value="{{ form.title.value|default:'' }}" required>
+                                {% if form.title.errors %}
+                                <div class="text-danger mt-1">{{ form.title.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Deadline -->
+                            <div class="col-md-6">
+                                <label for="id_deadline" class="form-label fw-semibold">
+                                    <i class="fas fa-calendar text-success me-1"></i>
+                                    Deadline
+                                </label>
+                                <input type="datetime-local" class="form-control form-control-lg" 
+                                       id="id_deadline" name="deadline" 
+                                       value="{{ form.deadline.value|default:'' }}" required>
+                                {% if form.deadline.errors %}
+                                <div class="text-danger mt-1">{{ form.deadline.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <label for="id_priority" class="form-label fw-semibold">
+                                    <i class="fas fa-flag text-info me-1"></i>
+                                    Status
+                                </label>
+                                <select class="form-select form-select-lg" id="id_priority" name="priority">
+                                    <option value="low" {% if form.priority.value == 'low' %}selected{% endif %}>Normal</option>
+                                    <option value="medium" {% if form.priority.value == 'medium' %}selected{% endif %}>Penting</option>
+                                    <option value="high" {% if form.priority.value == 'high' %}selected{% endif %}>Urgent</option>
+                                    <option value="urgent" {% if form.priority.value == 'urgent' %}selected{% endif %}>Super Urgent</option>
+                                </select>
+                                {% if form.priority.errors %}
+                                <div class="text-danger mt-1">{{ form.priority.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Programmer -->
+                            <div class="col-md-6">
+                                <label for="id_assigned_to" class="form-label fw-semibold">
+                                    <i class="fas fa-user text-primary me-1"></i>
+                                    Programmer
+                                </label>
+                                <select class="form-select form-select-lg" id="id_assigned_to" name="assigned_to">
+                                    <option value="">Pilih programmer (atau nanti aja)</option>
+                                    {% for programmer in available_programmers %}
+                                    <option value="{{ programmer.id }}" {% if form.assigned_to.value == programmer.id %}selected{% endif %}>
+                                        {{ programmer.full_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.assigned_to.errors %}
+                                <div class="text-danger mt-1">{{ form.assigned_to.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Deskripsi -->
+                        <div class="mb-4">
+                            <label for="id_description" class="form-label fw-semibold">
+                                <i class="fas fa-align-left text-secondary me-1"></i>
+                                Deskripsi
+                            </label>
+                            <textarea class="form-control" id="id_description" name="description" 
+                                      rows="4" required>{{ form.description.value|default:'' }}</textarea>
+                            {% if form.description.errors %}
+                            <div class="text-danger mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-lg px-4">
+                                        <i class="fas fa-arrow-left me-2"></i>
+                                        Nanti Dulu
+                                    </a>
+                                    
+                                    <button type="submit" class="btn btn-lg px-5" 
+                                            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                                        <i class="fas fa-rocket me-2"></i>
+                                        Bikin Project!
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('createProjectForm');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Membuat Project...';
+    });
+    
+    console.log('✨ Create project form loaded successfully');
+});
+</script>
+{% endblock %}
